@@ -1,0 +1,456 @@
+```html
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>تحدي مصباح المعرفة | قيس جازي</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;700;800;900&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --gold: #FFD700;
+            --gold-dark: #B8860B;
+            --dark-bg: #050510;
+            --card-bg: rgba(20, 20, 40, 0.7);
+            --correct-glow: 0 0 20px rgba(16, 185, 129, 0.6);
+            --wrong-glow: 0 0 20px rgba(239, 68, 68, 0.6);
+        }
+
+        body {
+            font-family: 'Tajawal', sans-serif;
+            background-color: var(--dark-bg);
+            color: #ffffff;
+            margin: 0;
+            overflow-x: hidden;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            background-image: radial-gradient(circle at 50% 50%, #1a1a3a 0%, #050510 100%);
+        }
+
+        /* ===== شاشة المصباح الأسطوري ===== */
+        #intro-screen {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            height: 100vh;
+            width: 100%;
+            position: absolute;
+            top: 0; left: 0;
+            z-index: 50;
+            background: radial-gradient(circle, #1a1a3a 0%, #000000 100%);
+            transition: opacity 1s ease-in-out, visibility 1s;
+        }
+
+        .lamp-container {
+            position: relative;
+            cursor: pointer;
+            transition: transform 0.3s;
+            animation: floatLamp 3s ease-in-out infinite;
+        }
+
+        .lamp-container:hover {
+            transform: scale(1.1);
+        }
+
+        .lamp-icon {
+            font-size: 8rem;
+            filter: drop-shadow(0 0 30px rgba(255, 215, 0, 0.8));
+            position: relative;
+            z-index: 10;
+        }
+
+        .magic-glow {
+            position: absolute;
+            top: 50%; left: 50%;
+            transform: translate(-50%, -50%);
+            width: 100px; height: 100px;
+            background: var(--gold);
+            border-radius: 50%;
+            filter: blur(50px);
+            opacity: 0.5;
+            animation: pulseGlow 2s infinite alternate;
+            z-index: 1;
+        }
+
+        @keyframes floatLamp {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-20px); }
+        }
+
+        @keyframes pulseGlow {
+            0% { transform: translate(-50%, -50%) scale(1); opacity: 0.4; }
+            100% { transform: translate(-50%, -50%) scale(1.8); opacity: 0.8; }
+        }
+
+        /* مؤثر الانفجار الضوئي عند الضغط */
+        .flash-bang {
+            position: fixed;
+            top: 0; left: 0; width: 100vw; height: 100vh;
+            background: white;
+            z-index: 100;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.8s ease-out;
+        }
+
+        /* ===== شاشة الاختبار ===== */
+        .app-container {
+            width: 100%;
+            max-width: 600px;
+            min-height: 100vh;
+            display: none; /* مخفي مبدئياً */
+            flex-direction: column;
+            position: relative;
+            z-index: 10;
+            padding: 20px;
+        }
+
+        /* البطاقات الزجاجية الأسطورية */
+        .glass-card {
+            background: var(--card-bg);
+            backdrop-filter: blur(15px);
+            border: 1px solid rgba(255, 215, 0, 0.2);
+            border-radius: 24px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5), inset 0 0 20px rgba(255, 215, 0, 0.05);
+        }
+
+        /* شريط التقدم السحري */
+        .progress-bar-bg {
+            background: rgba(255, 255, 255, 0.1);
+            height: 8px;
+            border-radius: 10px;
+            overflow: hidden;
+            border: 1px solid rgba(255, 215, 0, 0.3);
+        }
+        .progress-bar-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #B8860B, #FFD700);
+            box-shadow: 0 0 10px #FFD700;
+            transition: width 0.4s ease;
+        }
+
+        /* الأزرار */
+        .option-btn {
+            width: 100%;
+            text-align: right;
+            background: rgba(255, 255, 255, 0.03);
+            border: 2px solid rgba(255, 255, 255, 0.1);
+            color: #E2E8F0;
+            padding: 18px 20px;
+            border-radius: 16px;
+            font-size: 1.1rem;
+            font-weight: 700;
+            margin-bottom: 12px;
+            transition: all 0.3s;
+            cursor: pointer;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .option-btn:hover:not(:disabled) {
+            background: rgba(255, 215, 0, 0.1);
+            border-color: rgba(255, 215, 0, 0.5);
+            transform: translateX(-5px);
+            box-shadow: -5px 0 15px rgba(255, 215, 0, 0.2);
+        }
+
+        .option-btn.correct {
+            background: rgba(16, 185, 129, 0.2);
+            border-color: #10B981;
+            color: #fff;
+            box-shadow: var(--correct-glow);
+        }
+
+        .option-btn.wrong {
+            background: rgba(239, 68, 68, 0.2);
+            border-color: #EF4444;
+            color: #fff;
+            box-shadow: var(--wrong-glow);
+        }
+
+        /* صندوق الشرح */
+        .explanation-box {
+            display: none;
+            background: rgba(0, 0, 0, 0.6);
+            border-right: 4px solid var(--gold);
+            padding: 20px;
+            border-radius: 16px;
+            margin-top: 20px;
+            animation: slideUp 0.4s ease forwards;
+        }
+
+        @keyframes slideUp {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .next-btn {
+            background: linear-gradient(135deg, #B8860B, #FFD700);
+            color: #000;
+            font-weight: 900;
+            font-size: 1.2rem;
+            padding: 16px;
+            border-radius: 16px;
+            width: 100%;
+            margin-top: 20px;
+            border: none;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+            box-shadow: 0 0 15px rgba(255, 215, 0, 0.4);
+        }
+        .next-btn:active {
+            transform: scale(0.95);
+        }
+
+        .gold-text {
+            background: linear-gradient(to bottom, #FFF, #FFD700);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- وميض الانتقال -->
+    <div class="flash-bang" id="flash-bang"></div>
+
+    <!-- شاشة المصباح السحري (المقدمة) -->
+    <div id="intro-screen">
+        <div class="lamp-container" onclick="startMagic()">
+            <div class="magic-glow"></div>
+            <div class="lamp-icon">🪔</div>
+        </div>
+        <h1 class="text-4xl font-black mt-8 gold-text tracking-wider text-center px-4">مصباح المعرفة</h1>
+        <p class="text-gray-400 mt-4 font-bold text-lg animate-pulse text-center">اضغط على المصباح لتوقظ التحدي</p>
+        
+        <div class="mt-auto mb-10 px-6 py-2 bg-white/10 rounded-full border border-white/20 backdrop-blur-md">
+            <span class="text-white font-bold text-sm">إعداد وتصميم: <span class="text-yellow-400">قيس جازي</span></span>
+        </div>
+    </div>
+
+    <!-- شاشة الاختبار الأسطورية -->
+    <div class="app-container" id="quiz-screen">
+        
+        <!-- الهيدر -->
+        <header class="flex justify-between items-center mb-6">
+            <div>
+                <h2 class="text-2xl font-black gold-text">الفصل الأول</h2>
+                <p class="text-xs text-gray-400 font-bold mt-1">إعداد: قيس جازي</p>
+            </div>
+            <div class="glass-card px-4 py-2 flex items-center gap-2">
+                <span class="text-2xl">✨</span>
+                <span class="text-xl font-black text-white" id="score">0</span>
+            </div>
+        </header>
+
+        <!-- التقدم -->
+        <div class="mb-8">
+            <div class="flex justify-between text-sm font-bold text-gray-300 mb-2">
+                <span>تحدي <span id="q-num">1</span> من 25</span>
+            </div>
+            <div class="progress-bar-bg">
+                <div class="progress-bar-fill" id="progress-bar" style="width: 4%"></div>
+            </div>
+        </div>
+
+        <!-- منطقة السؤال -->
+        <div class="glass-card p-6 flex-1 flex flex-col justify-center relative overflow-hidden mb-6">
+            <div class="absolute top-0 right-0 w-32 h-32 bg-yellow-500/10 rounded-full blur-3xl -z-10"></div>
+            
+            <h3 class="text-2xl md:text-3xl font-black text-white leading-relaxed mb-8" id="question-text">
+                <!-- نص السؤال -->
+            </h3>
+
+            <div id="options-container" class="space-y-3 z-10">
+                <!-- الخيارات -->
+            </div>
+
+            <!-- التغذية الراجعة السحرية -->
+            <div id="explanation-box" class="explanation-box z-10">
+                <h4 id="exp-title" class="font-black text-xl mb-2"></h4>
+                <p id="exp-text" class="text-gray-300 font-semibold leading-loose"></p>
+                <button class="next-btn" onclick="nextQuestion()">أكمل التحدي ➜</button>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- شاشة النتيجة النهائية -->
+    <div class="app-container justify-center items-center text-center" id="result-screen" style="display: none;">
+        <div class="text-8xl mb-6 drop-shadow-[0_0_30px_rgba(255,215,0,0.8)]">🏆</div>
+        <h2 class="text-5xl font-black gold-text mb-4">اكتمل التحدي!</h2>
+        <p class="text-xl text-gray-300 font-bold mb-10">لقد أثبتّ جدارتك في المهارات الحياتية.</p>
+        
+        <div class="glass-card p-10 w-full max-w-sm mb-10 relative overflow-hidden">
+            <div class="absolute inset-0 bg-gradient-to-t from-yellow-500/20 to-transparent -z-10"></div>
+            <p class="text-gray-400 font-bold mb-2">قوتك المعرفية</p>
+            <p class="text-7xl font-black text-white"><span id="final-score" class="gold-text"></span><span class="text-3xl text-gray-500">/25</span></p>
+        </div>
+
+        <button class="next-btn max-w-xs" onclick="location.reload()">إيقاظ المصباح مجدداً</button>
+    </div>
+
+    <script>
+        // تأثير المصباح الأسطوري
+        function startMagic() {
+            const flash = document.getElementById('flash-bang');
+            const intro = document.getElementById('intro-screen');
+            const quiz = document.getElementById('quiz-screen');
+
+            // وميض أبيض
+            flash.style.opacity = '1';
+            
+            setTimeout(() => {
+                intro.style.display = 'none';
+                quiz.style.display = 'flex';
+                // إخفاء الوميض تدريجياً
+                flash.style.opacity = '0';
+                
+                // تحميل أول سؤال
+                initQuiz();
+            }, 800);
+        }
+
+        // 25 سؤال أعمق ومباشر من الكتاب (ص 25 - 37)
+        const quizData = [
+            { q: "حسب التعريف (ص 25)، السلوكيات والمهارات 'النفسية والاجتماعية والشخصية' تقود الفرد لاتخاذ قرارات:", options: ["عشوائية", "مدروسة وعقلانية", "تعتمد على الآخرين", "فورية وغير مخططة"], ans: 1, exp: "التعريف ينص بوضوح: تساعد الأفراد على اتخاذ 'قرارات مدروسة' (ص 25)." },
+            { q: "أي من المهارات التالية لا تعتبر من المهارات 'الشخصية' في تصنيف كوثر كوجك (ص 28)؟", options: ["بناء الثقة بالنفس", "معرفة الذات", "إدارة الوقت", "التعاطف مع الآخرين"], ans: 3, exp: "التعاطف مع الآخرين يُصنف كمهارة 'اجتماعية' وليس شخصية." },
+            { q: "المهارات التي تركز على 'العمليات الذهنية' كالاستنتاج وحل المشكلات تسمى عند كوجك:", options: ["المهارات العملية", "المهارات الاجتماعية", "المهارات الشخصية", "المهارات العقلية/المعرفية"], ans: 3, exp: "العمليات الذهنية تندرج تحت المهارات العقلية/المعرفية (ص 28)." },
+            { q: "في تصنيف المؤلف (ص 29)، أي من التالي يعتبر فئة رئيسية ومستقلة بحد ذاتها؟", options: ["مهارات إدارة الذات والتحكم بالانفعالات", "مهارات القيادة الرياضية", "مهارات حفظ النصوص", "المهارات الحرفية اليدوية"], ans: 0, exp: "المؤلف أفرد 'إدارة الذات والتحكم بالانفعالات' كفئة أساسية (رقم 4)." },
+            { q: "المؤلف جمع بين التفكير 'الناقد' والتفكير 'الإبداعي' تحت مظلة مهارات (ص 29):", options: ["التواصل", "التفكير", "العمل كفريق", "الذكاء العاطفي"], ans: 1, exp: "كلاهما صُنف تحت الفئة الثانية 'مهارات التفكير'." },
+            { q: "من أهمية المهارات الحياتية أنها تبني 'الثقة بالنفس'، ويرافق ذلك (ص 31):", options: ["تقدير الذات", "التكبر", "الخوف من الفشل", "الانعزال"], ans: 0, exp: "الأهمية الثانية: 'تساهم في بناء الثقة بالنفس وتقدير الذات'." },
+            { q: "لكي يحمي الفرد نفسه من الانحرافات وسلوكيات الخطر، يحتاج إلى المهارات الحياتية لأنها تعتبر (ص 31):", options: ["معلومات أكاديمية", "درعاً واقياً (حماية من السلوكيات السلبية)", "زيادة للضغوط", "تضييعاً للوقت"], ans: 1, exp: "النقطة الخامسة تؤكد أنها 'تحمي من السلوكيات السلبية والمخاطر'." },
+            { q: "كيف تؤثر المهارات الحياتية على الجانب النفسي للفرد حسب الأهمية رقم 7 (ص 31)؟", options: ["تزيد العزلة", "تساعد في التعامل السليم مع الضغوط النفسية", "تلغي المشاعر", "ليس لها أثر نفسي"], ans: 1, exp: "تساعد في إدارة الوقت و'التعامل السليم مع الضغوط النفسية'." },
+            { q: "تعتبر المهارات الحياتية 'مكتسبة' وليست فطرية بالكامل، وهذا يعني أنها (ص 32):", options: ["تتطلب التدريب والممارسة لتعلمها", "مستحيلة التغيير", "يولد بها الإنسان مكتملة", "مقتصرة على الأذكياء"], ans: 0, exp: "مكتسبة تعني أننا نتعلمها ونطورها بالتدريب والممارسة." },
+            { q: "تغير أهمية بعض المهارات من ثقافة لأخرى يثبت أن المهارات الحياتية تتصف بـ (ص 32):", options: ["الترابط", "الاستمرارية", "المرونة (والاختلاف)", "الجمود"], ans: 2, exp: "الخاصية الثانية: مرنة، وتختلف باختلاف البيئة الثقافية للمجتمع." },
+            { q: "المهارات الحياتية عبارة عن 'منظومة' لا تعمل كل مهارة فيها بمعزل عن الأخرى. هذه خاصية (ص 32):", options: ["الممارسة العملية", "الترابط (التكاملية)", "الاكتساب", "الاستمرارية"], ans: 1, exp: "الخاصية الثالثة: 'مترابطة وتكاملية'؛ كالتواصل الذي يتطلب التفكير." },
+            { q: "كون عملية تطور المهارات لا تتوقف عند مرحلة عمرية معينة، يمثل خاصية (ص 33):", options: ["المرونة", "الممارسة", "الاستمرارية", "الترابط"], ans: 2, exp: "الخاصية الخامسة: مستمرة، فهي عملية نمو تستمر مدى الحياة." },
+            { q: "البيئة المدرسية هي العامل الثاني المؤثر في التنمية، وتشمل بالإضافة للمعلمين (ص 33):", options: ["البرامج التلفزيونية", "المناهج التعليمية المتبعة", "الأصدقاء في الحي", "الوراثة"], ans: 1, exp: "العامل الثاني هو: 'البيئة المدرسية والمناهج التعليمية'." },
+            { q: "أي من العوامل المؤثرة (ص 33) يعتمد بالأساس على 'الدافع الداخلي' والرغبة الذاتية للفرد؟", options: ["جماعة الرفاق", "البيئة الأسرية", "الاستعداد والدافعية الشخصية", "البيئة الثقافية"], ans: 2, exp: "العامل الخامس: الاستعداد الشخصي والدافعية يعتمد على الفرد نفسه." },
+            { q: "العامل الذي يحدد 'الإطار العام' للقيم والمهارات المقبولة في المجتمع هو (ص 33):", options: ["البيئة الثقافية والمجتمعية", "جماعة الرفاق", "الإعلام", "الاستعداد الشخصي"], ans: 0, exp: "العامل السادس: 'البيئة الثقافية والمجتمعية' المحيطة بالفرد." },
+            { q: "تحديد المهارة المطلوب تعلمها كخطوة أولى، يجب أن يرافقه (ص 34):", options: ["تجاهل المهارة", "الشعور الداخلي بالحاجة إليها", "تطبيقها مباشرة", "تلقي تغذية راجعة"], ans: 1, exp: "الخطوة الأولى: تحديد المهارة و'الشعور بالحاجة إليها'." },
+            { q: "قراءة الأسس والمفاهيم حول المهارة تسمى (الخطوة الثانية - ص 34):", options: ["النمذجة", "اكتساب المعرفة النظرية", "التغذية الراجعة", "التعميم"], ans: 1, exp: "الخطوة 2: 'اكتساب المعرفة النظرية حول المهارة'." },
+            { q: "رؤية القدوة (شخص خبير) يطبق المهارة لكي يتم تقليده، يسمى (الخطوة الثالثة - ص 34):", options: ["الملاحظة والنمذجة", "المعرفة النظرية", "التعميم", "الشعور بالحاجة"], ans: 0, exp: "الخطوة 3: الملاحظة و'النمذجة' (التعلم بمراقبة نموذج)." },
+            { q: "نقل المهارة التي تعلمها الفرد وتطبيقها بنجاح في 'مواقف جديدة' يسمى (ص 34):", options: ["النمذجة", "التعميم", "الملاحظة", "التنظير"], ans: 1, exp: "ضمن الخطوة الرابعة: 'التعميم' يعني القدرة على استخدام المهارة في مواقف جديدة." },
+            { q: "الجانب المعرفي للمهارة (ص 36) يختص بـ:", options: ["الحركة والأداء", "الميول والمشاعر", "المعلومات والمعارف والمفاهيم", "تطبيق المهارة عملياً"], ans: 2, exp: "الجانب المعرفي يركز حصراً على المعلومات والنظريات." },
+            { q: "ما الجانب الذي يمثل 'الأداء الفعلي والتطبيق العملي' للمهارة في الواقع (ص 36)؟", options: ["الجانب الوجداني", "الجانب السلوكي (المهاري)", "الجانب المعرفي", "الجانب الثقافي"], ans: 1, exp: "الجانب السلوكي هو الأداء والتطبيق العملي في أرض الواقع." },
+            { q: "من المعيقات الأسرية، أسلوب 'التسلط' يؤدي سلباً إلى (ص 36):", options: ["تنمية مهارات التواصل", "عدم إعطاء فرصة للأبناء لاتخاذ القرارات وإبداء الرأي", "زيادة الثقة بالنفس", "الاستقلالية"], ans: 1, exp: "التسلط والقهر يخنق التفكير ويمنع الأبناء من 'اتخاذ القرارات'." },
+            { q: "كيف يؤثر أسلوب 'المقارنة المستمرة للأبناء مع الآخرين' بشكل سلبي؟ (ص 37)", options: ["يحفزهم دائماً للنجاح", "يحطم الثقة بالنفس وتقدير الذات", "يعلمهم الديمقراطية", "يبني مهارة القيادة"], ans: 1, exp: "النقد والمقارنة السلبية تدمر الجانب النفسي و'الثقة بالنفس'." },
+            { q: "الدور الإيجابي للأسرة الذي يعتمد على مبدأ 'النمذجة' لتعليم الأبناء هو (ص 37):", options: ["الحماية الزائدة", "الدلال المفرط", "توفير القدوة الحسنة من الوالدين", "التسلط"], ans: 2, exp: "الوالدان هما 'القدوة الحسنة'، والأبناء يتعلمون من خلال ملاحظتهما وتقليدهما (نمذجة)." },
+            { q: "توفير الأسرة لبيئة 'حوار ديمقراطية مفتوحة' يسهم بشكل مباشر في تنمية مهارة (ص 37):", options: ["الاتصال والتواصل وإبداء الرأي", "الحرف اليدوية", "السباحة", "حفظ القوانين"], ans: 0, exp: "الحوار الديمقراطي يبني مهارات 'التواصل، التفكير، واحترام الآراء'." }
+        ];
+
+        let qIndex = 0;
+        let score = 0;
+        let isAnswered = false;
+
+        const qTextEl = document.getElementById('question-text');
+        const optsContainer = document.getElementById('options-container');
+        const expBox = document.getElementById('explanation-box');
+        const progBar = document.getElementById('progress-bar');
+
+        function initQuiz() {
+            qIndex = 0;
+            score = 0;
+            loadQ();
+        }
+
+        function loadQ() {
+            isAnswered = false;
+            expBox.style.display = 'none';
+            optsContainer.style.pointerEvents = 'auto';
+
+            const q = quizData[qIndex];
+            
+            // Header stats
+            document.getElementById('q-num').innerText = qIndex + 1;
+            document.getElementById('score').innerText = score;
+            progBar.style.width = `${((qIndex) / 25) * 100}%`;
+
+            // Animate Text
+            qTextEl.style.animation = 'none';
+            void qTextEl.offsetWidth;
+            qTextEl.style.animation = 'slideUp 0.4s ease forwards';
+            qTextEl.innerText = q.q;
+
+            // Options
+            optsContainer.innerHTML = '';
+            q.options.forEach((opt, i) => {
+                const btn = document.createElement('button');
+                btn.className = 'option-btn';
+                btn.style.animation = `slideUp 0.4s ease forwards ${i * 0.1}s`;
+                btn.style.opacity = '0';
+                
+                btn.innerHTML = `
+                    <span>${opt}</span>
+                    <div class="w-6 h-6 rounded-full border-2 border-gray-600 flex items-center justify-center icon-status transition-colors"></div>
+                `;
+                
+                btn.onclick = () => checkAns(i, btn);
+                optsContainer.appendChild(btn);
+            });
+        }
+
+        function checkAns(selected, btnEl) {
+            if(isAnswered) return;
+            isAnswered = true;
+            optsContainer.style.pointerEvents = 'none';
+
+            const q = quizData[qIndex];
+            const correct = (selected === q.ans);
+
+            const allBtns = optsContainer.querySelectorAll('.option-btn');
+            allBtns.forEach((btn, i) => {
+                const icon = btn.querySelector('.icon-status');
+                btn.style.animation = 'none'; // stop intro anims
+                btn.style.opacity = '1';
+                
+                if (i === q.ans) {
+                    btn.classList.add('correct');
+                    icon.classList.add('border-green-500');
+                    icon.innerHTML = '✔';
+                } else if (i === selected && !correct) {
+                    btn.classList.add('wrong');
+                    icon.classList.add('border-red-500');
+                    icon.innerHTML = '✖';
+                } else {
+                    btn.style.opacity = '0.3';
+                }
+            });
+
+            // Feedback
+            const fTitle = document.getElementById('exp-title');
+            if (correct) {
+                score++;
+                document.getElementById('score').innerText = score;
+                fTitle.innerHTML = '<span class="text-green-500">✨ إجابة أسطورية!</span>';
+                expBox.style.borderRightColor = '#10B981';
+            } else {
+                fTitle.innerHTML = '<span class="text-red-500">🔥 أخطأت الهدف!</span>';
+                expBox.style.borderRightColor = '#EF4444';
+            }
+            
+            document.getElementById('exp-text').innerText = q.exp;
+            expBox.style.display = 'block';
+        }
+
+        function nextQuestion() {
+            qIndex++;
+            if (qIndex < quizData.length) {
+                loadQ();
+            } else {
+                document.getElementById('quiz-screen').style.display = 'none';
+                document.getElementById('result-screen').style.display = 'flex';
+                document.getElementById('final-score').innerText = score;
+            }
+        }
+    </script>
+</body>
+</html>
+
+```
